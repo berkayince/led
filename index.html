@@ -51,6 +51,9 @@ nav button.sel{background:transparent;color:var(--acc)}
 .meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;left:0}
 pre{background:#0e0e13;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
 .scn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scn button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px}
+.scn button s{display:block;width:100%;height:8px;border-radius:4px;text-decoration:none}
+.scn button small{font-weight:400;font-size:11px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -170,13 +173,17 @@ pre{background:#0e0e13;border:1px solid var(--line);border-radius:8px;padding:8p
 <!-- SAHNE -->
 <section class="tab" id="t-sahne">
   <div class="card">
-    <h2>Uygulama sahneleri</h2>
-    <div class="hint" style="margin:0 0 10px">Bunları telefon üretir ve şeride canlı yollar. Ekran açık kalmalı.</div>
-    <div class="scn" id="scn"></div>
+    <div class="row" style="align-items:flex-start">
+      <div id="scOrb" style="width:54px;height:54px;flex:none;border-radius:50%;background:#000;box-shadow:0 0 0 1px var(--line)"></div>
+      <div style="flex:1"><h2 id="scNow">Sahne seçilmedi</h2><div class="hint" style="margin:0">Sahneleri telefon üretip şeride canlı yollar. Ekran açık kalmalı.</div></div>
+    </div>
     <label>Hız <span id="vSs">50</span></label>
     <input id="ss" type="range" min="1" max="100" value="50">
-    <div class="row" style="margin-top:10px"><button id="bScStop">Durdur</button></div>
+    <label>Geçiş yumuşaklığı <span id="vSm">60</span></label>
+    <input id="sm" type="range" min="0" max="100" value="60">
+    <div class="row" style="margin-top:10px"><button id="bScStop">⏹ Durdur</button><button id="bScRnd">🎲 Sahne karıştır: Kapalı</button></div>
   </div>
+  <div id="scnWrap"></div>
   <div class="card">
     <h2>Uyku zamanlayıcı</h2>
     <div class="row" style="margin-top:8px" id="tmr">
@@ -225,7 +232,8 @@ function wrap(payload, fam=0x0b){
 }
 const P = {
   power: on => wrap([0x3b,on?0x23:0x24,0,0,0,0,0,0,0,0x32,0,0]),
-  hsv: (h,s,v) => wrap([0x3b,0xa1,Math.round((((h%360)+360)%360)/2),Math.round(s),Math.round(v),0,0,0,0,0,0,0]),
+  hsv: (h,s,v) => { const hh=Math.round(((h%360)+360)%360)%360, hs=hh*128+clamp(Math.round(s),0,100);
+    return wrap([0x3b,0xa1,hs>>8,hs&0xff,clamp(Math.round(v),0,100),0,0,0,0,0,0,0]); },
   bright: b => wrap([0x3b,0x01,0,0,b,0,b,0,0,0,0,0]),
   effect: (id,spd,bri) => wrap([0x42,id,clamp(spd,1,100),clamp(bri,1,100)]),
   fixed: (id,fg,bg,spd,dir) => wrap([0x41,id,...fg,...bg,clamp(spd,0,100),dir?1:0,0x00,0xf0]),
@@ -247,7 +255,7 @@ setInterval(async()=>{
   busy=true;
   try{ await write(item); if(key) lastKey=key; }catch(e){ log('yazma hatası: '+e.message); }
   busy=false;
-},35);
+},30);
 
 /* ================= BAĞLANTI ================= */
 const needConn=['bOn','bOff','bMic','bDevOn','bDevOff','bQuery','bRaw'];
@@ -308,7 +316,7 @@ $('bri').oninput=e=>{
   else if(mode==='dev') sendDevMic();
   else if(mode==='fixed') streamSet(P.bright(bri),'b'+bri);
 };
-function stopAll(){ stopMic(); stopScene(); stopAuto(); }
+function stopAll(){ stopMic(); stopScene(); stopAuto(); if(typeof stopRnd==='function') stopRnd(); }
 
 /* sekmeler */
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
@@ -451,33 +459,105 @@ function loop(){
 }
 
 /* ================= SAHNELER ================= */
-const scenes={
-  'Gökkuşağı':  t=>[ (t*0.06)%360,100,1 ],
-  'Nefes':      t=>[ hue,100,(Math.sin(t*0.003)+1)/2*0.95+0.05 ],
-  'Polis':      t=>{ const p=Math.floor(t/120)%8; return p<3?[0,100,p%2?0:1]:p<4?[0,100,0]:p<7?[240,100,p%2?1:0]:[240,100,0]; },
-  'Mum':        ()=>[ 22+Math.random()*10,100,0.55+Math.random()*0.45 ],
-  'Ateş':       ()=>[ Math.random()*25,100,0.4+Math.random()*0.6 ],
-  'Okyanus':    t=>[ 190+Math.sin(t*0.0015)*30,100,0.6+Math.sin(t*0.004)*0.3 ],
-  'Gün batımı': t=>[ 10+(Math.sin(t*0.001)+1)*15,100,0.8 ],
-  'Disko':      t=>[ (Math.floor(t/250)*97)%360,100,1 ],
-};
-$('scn').innerHTML=Object.keys(scenes).map(k=>`<button data-k="${k}">${k}</button>`).join('');
-let scRaf=null, scName=null, scT=0, scLast=0;
-$('scn').onclick=e=>{ const k=e.target.dataset.k; if(!k) return; startScene(k); };
-async function startScene(k){
-  stopMic(); stopAuto(); mode='scene'; scName=k; scT=0; scLast=performance.now();
-  [...$('scn').children].forEach(b=>b.classList.toggle('sel',b.dataset.k===k)); await keepAwake();
+/* renkler 0..1 RGB */
+const C={R:[1,0,0],B:[0,0.08,1],W:[1,1,1],A:[1,0.42,0],O:[0,0,0],G:[0,1,0.15],P:[0.6,0,1],M:[1,0,0.55],Cy:[0,0.85,1],Or:[1,0.3,0]};
+const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+const ease=t=>0.5-0.5*Math.cos(Math.PI*clamp(t,0,1));
+function pal(cols,x){ const n=cols.length; x=((x%n)+n)%n; const i=Math.floor(x); return mix(cols[i],cols[(i+1)%n],ease(x-i)); }
+const nz=(()=>{ const r=Array.from({length:256},()=>Math.random()); return x=>{ const i=Math.floor(x), f=x-i, u=f*f*(3-2*f); return r[i&255]*(1-u)+r[(i+1)&255]*u; }; })();
+const scale=(c,k)=>c.map(x=>x*k);
+const hsvC=(h,s=1,v=1)=>hsv2rgb(h,s*100,v*100).map(x=>x/255);
+const beacon=p=>Math.pow(Math.max(0,Math.cos(2*Math.PI*p)),6);
+const rep=(arr,n)=>Array.from({length:n},()=>arr).flat();
+
+/* seq: [renk, ms] adımları · flow: f(t sn, durum) → rgb */
+const SCENES=[
+ {cat:'Ambiyans',items:[
+  {n:'Gökkuşağı',d:'Yumuşak tam renk dönüşü',pv:'linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta,red)',f:t=>hsvC(t*36)},
+  {n:'Renk akışı',d:'Sıcak → soğuk geçişler',pv:'linear-gradient(90deg,#f00,#f60,#f0a,#90f,#06f,#0df)',f:t=>pal([C.R,C.Or,C.M,C.P,C.B,C.Cy],t*0.35)},
+  {n:'Nefes',d:'Seçili rengin nefes alıp vermesi',pv:'linear-gradient(90deg,#000,#f22,#000)',f:t=>scale(hsvC(hue,sat/100),0.04+0.96*ease((Math.sin(t*1.2)+1)/2))},
+  {n:'Okyanus',d:'Mavi-turkuaz dalgalar',pv:'linear-gradient(90deg,#013,#06c,#0cc,#03a)',f:t=>scale(pal([[0,0.1,0.6],[0,0.5,0.9],[0,0.85,0.8],[0,0.2,1]],t*0.25),0.55+0.45*nz(t*0.8))},
+  {n:'Aurora',d:'Kuzey ışıkları',pv:'linear-gradient(90deg,#0f6,#0cc,#80f,#0f6)',f:t=>scale(pal([[0,1,0.35],[0,0.8,0.8],[0.5,0,1],[0.1,1,0.5]],t*0.2),0.5+0.5*nz(t*0.6+40))},
+  {n:'Gün batımı',d:'Turuncu, pembe, mor',pv:'linear-gradient(90deg,#f70,#f05,#a0f,#f40)',f:t=>pal([[1,0.45,0],[1,0.05,0.3],[0.6,0,0.9],[1,0.2,0.05]],t*0.15)},
+  {n:'Orman',d:'Yeşil tonları',pv:'linear-gradient(90deg,#060,#6c0,#0a6)',f:t=>scale(pal([[0,0.7,0.05],[0.4,0.9,0],[0,0.7,0.4]],t*0.2),0.6+0.4*nz(t*0.7+9))},
+  {n:'Lav',d:'Yavaş akan kırmızı-turuncu',pv:'linear-gradient(90deg,#600,#f20,#f80,#900)',f:t=>scale(pal([[1,0,0],[1,0.25,0],[0.7,0,0]],t*0.12+nz(t*0.3)),0.45+0.55*nz(t*0.5+3))},
+  {n:'Mum',d:'Gerçekçi titreyen alev',pv:'linear-gradient(90deg,#a40,#f90,#c50)',f:t=>scale([1,0.38+0.08*nz(t*3),0.02],0.42+0.4*nz(t*4)+0.18*nz(t*11+5))},
+  {n:'Şömine',d:'Canlı ateş',pv:'linear-gradient(90deg,#f00,#f50,#fa0,#f20)',f:t=>scale(hsvC(4+22*nz(t*2.5+7)),0.35+0.65*nz(t*6))},
+  {n:'Neon',d:'Pembe ↔ camgöbeği',pv:'linear-gradient(90deg,#f0a,#0ef,#f0a)',f:t=>mix([1,0,0.6],[0,0.9,1],ease((Math.sin(t*0.9)+1)/2))},
+  {n:'Pastel rüya',d:'Açık, yumuşak tonlar',pv:'linear-gradient(90deg,#fbd,#bdf,#dfb,#fdb)',f:t=>hsvC(t*18,0.35)},
+  {n:'Kalp atışı',d:'Seçili renkte lub-dub',pv:'linear-gradient(90deg,#000,#f00,#300,#f00,#000)',f:t=>{ const p=(t*1.15)%1; const k=Math.exp(-p*22)+0.7*Math.exp(-Math.max(0,p-0.22)*22)*(p>0.22); return scale(hsvC(hue,sat/100),0.05+0.95*clamp(k,0,1)); }},
+  {n:'Fırtına',d:'Lacivert gece, rastgele şimşek',pv:'linear-gradient(90deg,#002,#015,#fff,#014)',sharp:true,f:(t,st)=>{
+    if(st.next===undefined) st.next=t+1+Math.random()*3;
+    if(t>st.next){ st.fl=t; st.n=2+Math.floor(Math.random()*3); st.next=t+1.5+Math.random()*5; }
+    const base=scale([0.02,0.06,0.35],0.6+0.4*nz(t*0.4));
+    if(st.fl!==undefined){ const e=t-st.fl, k=Math.floor(e/0.09); if(k<st.n && (e%0.09)<0.05) return C.W; if(e<0.6) return mix(base,[0.6,0.6,1],Math.max(0,0.5-e)); }
+    return base; }},
+ ]},
+ {cat:'Parti',items:[
+  {n:'Disko',d:'Vuruş gibi keskin renk değişimi',pv:'linear-gradient(90deg,#f00 25%,#0f0 25% 50%,#00f 50% 75%,#f0f 75%)',sharp:true,f:t=>hsvC((Math.floor(t*2)*137)%360)},
+  {n:'Renk flaşı',d:'Rastgele renkli kısa flaşlar',pv:'linear-gradient(90deg,#000,#f0f,#000,#0ff,#000)',seq:()=>{ const s=[]; for(let i=0;i<16;i++){ s.push([hsvC(Math.random()*360),70],[C.O,110]); } return s; }},
+  {n:'Strobe',d:'Beyaz stroboskop',pv:'repeating-linear-gradient(90deg,#fff 0 6px,#000 6px 12px)',seq:()=>[[C.W,40],[C.O,70]]},
+  {n:'Yumuşak parti',d:'Hızlı ama akıcı renkler',pv:'linear-gradient(90deg,#f06,#60f,#0cf,#fc0)',f:t=>pal([[1,0,0.4],[0.4,0,1],[0,0.8,1],[1,0.8,0]],t*1.2)},
+ ]},
+ {cat:'Çakar / ikaz',items:[
+  {n:'Polis 1 · Üçlü çakar',d:'3 kırmızı, 3 mavi hızlı flaş',pv:'linear-gradient(90deg,#f00 50%,#03f 50%)',seq:()=>[...rep([[C.R,55],[C.O,45]],3),[C.O,110],...rep([[C.B,55],[C.O,45]],3),[C.O,110]]},
+  {n:'Polis 2 · Wig-wag + beyaz',d:'Kırmızı/mavi değişim, araya beyaz patlama',pv:'linear-gradient(90deg,#f00 33%,#03f 33% 66%,#fff 66%)',seq:()=>[...rep([[C.R,170],[C.B,170]],4),...rep([[C.W,45],[C.O,55]],3),[C.O,100]]},
+  {n:'Polis 3 · Döner tepe lambası',d:'Dönen kırmızı ve mavi ışık',pv:'radial-gradient(circle at 30%,#f00,transparent 40%),radial-gradient(circle at 70%,#03f,transparent 40%),#000',sharp:true,f:t=>{ const p=t*1.6; return [beacon(p),0.08*beacon(p+0.5),beacon(p+0.5)]; }},
+  {n:'Ambulans',d:'Kırmızı-beyaz çiftli flaş',pv:'linear-gradient(90deg,#f00 50%,#fff 50%)',seq:()=>[...rep([[C.R,70],[C.O,45]],2),[C.O,60],...rep([[C.W,70],[C.O,45]],2),[C.O,60]]},
+  {n:'İtfaiye',d:'Dönen kırmızı + çift flaş',pv:'linear-gradient(90deg,#300,#f00,#300)',sharp:true,f:t=>{ const p=t*1.4, c=Math.floor(p)%4; if(c===3){ const e=p%1; return (e<0.12||(e>0.22&&e<0.34))?C.R:C.O; } return scale(C.R,beacon(p)); }},
+  {n:'Sarı ikaz',d:'Turuncu çift yanıp sönme',pv:'linear-gradient(90deg,#000,#f70,#000,#f70,#000)',seq:()=>[[C.A,90],[C.O,90],[C.A,90],[C.O,650]]},
+  {n:'SOS',d:'Mors kodu ··· ––– ···',pv:'linear-gradient(90deg,#f00 10%,#000 10% 20%,#f00 20% 50%,#000 50%)',seq:()=>{ const d=170,s=[]; const dot=()=>s.push([C.R,d],[C.O,d]), dash=()=>s.push([C.R,d*3],[C.O,d]);
+    dot();dot();dot(); s.push([C.O,d*2]); dash();dash();dash(); s.push([C.O,d*2]); dot();dot();dot(); s.push([C.O,d*6]); return s; }},
+ ]},
+];
+const ALL=SCENES.flatMap(c=>c.items);
+$('scnWrap').innerHTML=SCENES.map((c,ci)=>`<div class="card"><h2>${c.cat}</h2><div class="scn" style="margin-top:10px">${
+  c.items.map(it=>`<button data-k="${ALL.indexOf(it)}"><s style="background:${it.pv}"></s>${it.n}<small>${it.d}</small></button>`).join('')}</div></div>`).join('');
+
+let scRaf=null, sc=null, scT=0, scLast=0, scState={}, out=[0,0,0], seqArr=null, seqI=0, seqEnd=0, seqCnt=0, xfadeUntil=0, rndTimer=null;
+$('scnWrap').onclick=e=>{ const b=e.target.closest('button'); if(b) startScene(ALL[+b.dataset.k]); };
+async function startScene(it){
+  stopMic(); stopAuto(); mode='scene'; sc=it; scT=0; scState={}; scLast=performance.now();
+  seqArr = it.seq ? it.seq() : null; seqI=-1; seqEnd=scLast; seqCnt=0;
+  xfadeUntil = it.seq||it.sharp ? 0 : scLast+700;   // akıcı sahnelere geçişte 0.7 sn yumuşak karışım
+  document.querySelectorAll('#scnWrap button').forEach(b=>b.classList.toggle('sel',ALL[+b.dataset.k]===it));
+  $('scNow').textContent=it.n; await keepAwake();
   if(!scRaf) scLoop();
 }
 function scLoop(){
   scRaf=requestAnimationFrame(scLoop);
-  const now=performance.now(), dt=now-scLast; scLast=now; scT+=dt*(+$('ss').value/50);
-  const [h,s,l]=scenes[scName](scT); const v=Math.round(clamp(l,0,1)*bri/2)*2;
-  streamSet(P.hsv(h,s,v),'s'+Math.round(h/2)+':'+v);
+  const now=performance.now(), dt=Math.min(100,now-scLast); scLast=now;
+  const spd=+$('ss').value/50; scT+=dt/1000*spd;
+  let target, key;
+  if(seqArr){
+    while(now>=seqEnd){ seqI=(seqI+1)%seqArr.length; if(seqI===0 && sc.seq.length===0) seqArr=sc.seq(); seqEnd+=Math.max(40,seqArr[seqI][1]/spd); seqCnt++; if(now-seqEnd>500) seqEnd=now; }
+    target=seqArr[seqI][0]; out=target; key='q'+seqCnt;
+  } else {
+    target=sc.f(scT,scState);
+    const tau = now<xfadeUntil ? 260 : (sc.sharp ? 0 : +$('sm').value*7);
+    const k = tau ? 1-Math.exp(-dt/tau) : 1;
+    out = mix(out,target,k);
+  }
+  const [h,s,v]=rgb2hsv(out); const V=Math.round(v*bri/100);
+  const kk = key || ('s'+Math.round(h)+':'+Math.round(s)+':'+V);
+  streamSet(P.hsv(h,s,V),kk);
+  const css=`rgb(${out.map(x=>Math.round(clamp(x,0,1)*255)).join(',')})`;
+  $('scOrb').style.background=css; $('scOrb').style.boxShadow=`0 0 22px ${css},0 0 0 1px #262632`;
 }
-function stopScene(){ if(scRaf) cancelAnimationFrame(scRaf); scRaf=null; scName=null; [...$('scn').children].forEach(b=>b.classList.remove('sel')); if(!raf) releaseAwake(); }
-$('bScStop').onclick=()=>stopScene();
+function stopScene(){ if(scRaf) cancelAnimationFrame(scRaf); scRaf=null; sc=null; document.querySelectorAll('#scnWrap button').forEach(b=>b.classList.remove('sel')); $('scNow').textContent='Sahne seçilmedi'; if(!raf) releaseAwake(); }
+$('bScStop').onclick=()=>{ stopScene(); stopRnd(); };
+function stopRnd(){ clearInterval(rndTimer); rndTimer=null; $('bScRnd').textContent='🎲 Sahne karıştır: Kapalı'; $('bScRnd').classList.remove('on'); }
+$('bScRnd').onclick=()=>{
+  if(rndTimer){ stopRnd(); return; }
+  const pool=[...SCENES[0].items,...SCENES[1].items.filter(x=>!x.seq)];
+  const pick=()=>{ let it; do{ it=pool[Math.floor(Math.random()*pool.length)]; }while(it===sc && pool.length>1); startScene(it); };
+  pick(); rndTimer=setInterval(pick,30000);
+  $('bScRnd').textContent='🎲 Sahne karıştır: Açık (30 sn)'; $('bScRnd').classList.add('on');
+};
 $('ss').oninput=e=>$('vSs').textContent=e.target.value;
+$('sm').oninput=e=>$('vSm').textContent=e.target.value;
+function rgb2hsv([r,g,b]){ r=clamp(r,0,1);g=clamp(g,0,1);b=clamp(b,0,1); const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn; let h=0;
+  if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; } return [(h+360)%360, mx?d/mx*100:0, mx*100]; }
 
 /* uyku zamanlayıcı */
 let tmr=null, tmrEnd=0, tmrTick=null;

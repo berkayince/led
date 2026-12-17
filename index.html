@@ -2,583 +2,582 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#0b0b10">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
+<meta name="description" content="PZD LED — Zengge LEDnetWF adresli şerit kontrolcüsü için gelişmiş kontrol uygulaması">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>PZD LED</title>
 <style>
-:root{--bg:#0b0b10;--card:#15151d;--line:#262632;--tx:#ededf2;--mut:#8b8b9a;--acc:#ff2d3d;--acc2:#2a1317}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:560px;margin:auto;padding:14px 14px 90px}
-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-header h1{font-size:19px;margin:0;flex:1}
-header h1 small{display:block;font-size:12px;color:var(--mut);font-weight:400}
-.dot{width:10px;height:10px;border-radius:50%;background:#444}
-.dot.on{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-button{flex:1;min-width:80px;min-height:44px;border:1px solid var(--line);background:#1e1e28;color:var(--tx);padding:10px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button.sel,button.on{background:var(--acc2);border-color:var(--acc);color:#ff8f98}
-button:disabled{opacity:.35}
-label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
-label span{float:right;color:var(--tx)}
-input[type=range]{width:100%;accent-color:var(--acc);height:28px}
-input[type=color]{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
-.hint{font-size:12px;color:var(--mut);margin-top:10px}
-h2{font-size:15px;margin:0 0 4px}
-/* tabs */
-nav{position:fixed;left:0;right:0;bottom:0;background:#0f0f15;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav div{display:flex;gap:4px;max-width:560px;width:100%}
-nav button{border:0;background:transparent;font-size:12px;padding:6px 2px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
-nav button b{font-size:19px}
-nav button.sel{background:transparent;color:var(--acc)}
-.tab{display:none}.tab.show{display:block}
-/* color */
-#wheel{display:block;width:min(78vw,300px);height:min(78vw,300px);margin:6px auto 10px;touch-action:none;border-radius:50%}
-.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-.sw button{min-width:0;min-height:38px;padding:0;border-radius:8px}
-/* effects */
-.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:330px;overflow:auto;padding-right:2px}
-.grid button{min-width:0;min-height:44px;padding:4px;font-size:14px;position:relative}
-.grid button i{position:absolute;top:1px;right:4px;font-style:normal;font-size:10px;color:#ffcf4a}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent;min-width:0}
-.seg button.sel{background:var(--acc2)}
-#orb{width:120px;height:120px;border-radius:50%;margin:4px auto 12px;background:#000;box-shadow:0 0 0 1px var(--line)}
-.meter{height:10px;background:#0e0e13;border-radius:6px;overflow:hidden;position:relative;border:1px solid var(--line)}
-.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#702,#f23)}
-.meter b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;left:0}
-pre{background:#0e0e13;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
-.scn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.scn button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:10px}
-.scn button s{display:block;width:100%;height:8px;border-radius:4px;text-decoration:none}
-.scn button small{font-weight:400;font-size:11px;color:var(--mut)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{
+  --bg:#09090d;--s1:#111118;--s2:#181821;--s3:#20202b;--line:#262633;--line2:#32323f;
+  --tx:#f3f3f7;--mut:#8f8fa3;--dim:#5d5d6e;
+  --acc:#ff3b4a;--acc-tx:#fff;--acc-soft:rgba(255,59,74,.14);
+  --ok:#30d158;--warn:#ffb340;--bad:#ff453a;
+  --r:16px;--r2:12px;--gap:14px;
+  --side:248px;--live:320px;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== shell ===== */
+.app{display:grid;min-height:100dvh;grid-template-columns:1fr}
+.side,.live{display:none}
+main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;background:rgba(9,9,13,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:calc(10px + var(--safe-t)) 16px 10px}
+.top-row{display:flex;align-items:center;gap:10px}
+.top h1{font-size:20px;font-weight:700;margin:0;flex:1;letter-spacing:-.2px}
+.top .sub{font-size:12px;color:var(--mut);font-weight:500}
+.mstrip{margin-top:10px;display:flex;align-items:center;gap:10px}
+.mstrip canvas{flex:1;height:14px;border-radius:7px;background:#000;display:block}
+.pages{padding:16px 16px calc(96px + var(--safe-b));max-width:1100px;width:100%;margin:0 auto}
+.page{display:none;animation:fade .22s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cols{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,14,20,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
+.tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--mut);font-size:11px;font-weight:600;border-radius:12px;min-height:52px}
+.tabbar button.sel{color:var(--acc)}
+.tabbar button.sel .ic{stroke-width:2.2}
+
+/* tablet */
+@media (min-width:760px){
+  .app{grid-template-columns:88px minmax(0,1fr)}
+  .side{display:flex;flex-direction:column;position:sticky;top:0;height:100dvh;border-right:1px solid var(--line);background:var(--s1);padding:14px 10px;gap:6px}
+  .side .brand-txt,.side .devcard,.side .navlbl-long{display:none}
+  .side nav{display:flex;flex-direction:column;gap:4px}
+  .side nav button{flex-direction:column;font-size:11px;gap:4px;padding:10px 4px;justify-content:center}
+  .tabbar,.top .mob-only{display:none}
+  .pages{padding:20px 24px 40px}
+  .cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span2{grid-column:1/-1}
+}
+/* desktop */
+@media (min-width:1200px){
+  .app{grid-template-columns:var(--side) minmax(0,1fr) var(--live)}
+  .side{padding:20px 14px}
+  .side .brand-txt,.side .devcard,.side .navlbl-long{display:block}
+  .side nav button{flex-direction:row;font-size:14px;justify-content:flex-start;padding:11px 12px;gap:12px}
+  .side nav button .navlbl{display:none}
+  .live{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100dvh;overflow:auto;border-left:1px solid var(--line);background:var(--s1);padding:20px 16px}
+  .top .mstrip{display:none}
+  .pages{padding:24px 28px 48px}
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;justify-content:center}
+@media (min-width:1200px){.brand{justify-content:flex-start}}
+.logo{width:36px;height:36px;border-radius:11px;background:conic-gradient(from 200deg,#ff3b4a,#ff9f0a,#30d158,#0a84ff,#bf5af2,#ff3b4a);display:grid;place-items:center;flex:none}
+.logo span{width:14px;height:14px;border-radius:50%;background:var(--s1)}
+.brand-txt b{display:block;font-size:16px;letter-spacing:-.2px}
+.brand-txt small{color:var(--mut);font-size:12px}
+.side nav button{display:flex;align-items:center;background:none;border:0;color:var(--mut);border-radius:12px;font-weight:600;width:100%}
+.side nav button:hover{background:var(--s2);color:var(--tx)}
+.side nav button.sel{background:var(--acc-soft);color:var(--acc)}
+.devcard{margin-top:auto;background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+
+/* ===== components ===== */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.card-h h3{margin:0;font-size:16px;font-weight:650;letter-spacing:-.1px}
+.card-h p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.card-h .grow{flex:1}
+.sec-t{font-size:12px;color:var(--mut);font-weight:600;margin:14px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font-weight:600;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s}
+.btn:hover{background:var(--s3)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-tx)}
+.btn.soft{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line2);background:var(--s2);flex:none}
+.icon-btn.on{background:var(--acc);border-color:var(--acc);color:var(--acc-tx)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>.grow{flex:1}
+.stack{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);font-weight:600;font-size:13px;border-radius:9px;min-height:38px;padding:0 12px;white-space:nowrap}
+.seg button.sel{background:var(--s3);color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--s2);border-radius:999px;min-height:36px;padding:0 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip.sel{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.warn{background:var(--warn)}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.5}
+.hint b{color:var(--tx);font-weight:600}
+hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
+/* slider */
+.sl{margin:10px 0}
+.sl-h{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:4px;font-weight:500}
+.sl-h output{color:var(--tx);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--p),var(--s3) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--p),var(--s3) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input.hue::-webkit-slider-runnable-track{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
+input.hue::-moz-range-track{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
+/* toggle */
+.tg{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.tg .grow{flex:1}
+.tg .t{font-weight:600;font-size:14px}
+.tg .d{font-size:12.5px;color:var(--mut)}
+.tg input{display:none}
+.tg i{width:46px;height:28px;border-radius:14px;background:var(--s3);border:1px solid var(--line2);position:relative;flex:none;transition:background .2s}
+.tg i::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked+i{background:var(--acc);border-color:var(--acc)}
+.tg input:checked+i::after{transform:translateX(18px)}
+/* fields */
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
+.fld input,.fld select,.inp{min-height:44px;background:var(--s2);border:1px solid var(--line2);border-radius:12px;padding:0 12px;font-size:16px;color:var(--tx);width:100%}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input[type=color]{-webkit-appearance:none;appearance:none;border:1px solid var(--line2);border-radius:12px;width:100%;height:44px;padding:3px;background:var(--s2)}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:9px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:9px}
+
+/* power + brightness hero */
+.hero{display:flex;align-items:center;gap:14px}
+.pwr{width:64px;height:64px;border-radius:50%;border:1px solid var(--line2);background:var(--s2);display:grid;place-items:center;flex:none;transition:all .2s}
+.pwr .ic{width:28px;height:28px}
+.pwr.on{background:var(--acc);border-color:var(--acc);color:var(--acc-tx);box-shadow:0 0 28px var(--acc-soft),0 0 0 6px var(--acc-soft)}
+.hero .grow{flex:1}
+.hero .lbl{font-size:13px;color:var(--mut);font-weight:500}
+.hero .val{font-size:22px;font-weight:700;letter-spacing:-.3px}
+
+/* color wheel */
+.wheel-wrap{position:relative;width:min(100%,300px);aspect-ratio:1;margin:4px auto 14px;touch-action:none}
+.wheel-wrap canvas{width:100%;height:100%;border-radius:50%;display:block}
+.knob{position:absolute;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6);transform:translate(-50%,-50%);pointer-events:none}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px}
+.sw button{aspect-ratio:1;border-radius:12px;border:2px solid transparent;min-height:40px}
+.sw button.sel{border-color:#fff}
+.whites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.whites button{min-height:44px;border-radius:12px;border:1px solid var(--line2);color:#222;font-weight:700;font-size:13px}
+
+/* effect grid */
+.efgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;max-height:360px;overflow:auto;padding:2px}
+.efgrid button{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-weight:700;font-variant-numeric:tabular-nums;position:relative}
+.efgrid button.sel{background:var(--acc);border-color:var(--acc);color:var(--acc-tx)}
+.efgrid button .st{position:absolute;top:3px;right:5px;font-size:10px;color:#ffd60a}
+@media (min-width:1200px){.efgrid{max-height:none}}
+
+/* tiles (scenes, pixel fx) */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--s2);min-height:92px;position:relative;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--line2)}
+.tile .pv{height:10px;border-radius:5px}
+.tile b{font-size:14px;font-weight:650}
+.tile small{font-size:12px;color:var(--mut);line-height:1.35}
+.tile.sel{border-color:var(--acc);background:var(--acc-soft)}
+.tile .del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:8px}
+.li{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:56px}
+.li .grow{flex:1}
+.li .t{font-weight:600;font-size:14px}
+.li .d{font-size:12px;color:var(--mut)}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:16px;border:1px dashed var(--line2);border-radius:14px}
+
+/* live panel */
+.orb{width:100%;aspect-ratio:1.6;border-radius:20px;background:#000;position:relative;overflow:hidden;border:1px solid var(--line)}
+.orb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,var(--glow,#000) 0,transparent 70%)}
+.orb .now{position:absolute;left:14px;bottom:12px;z-index:1}
+.orb .now b{display:block;font-size:16px}
+.orb .now small{color:rgba(255,255,255,.7);font-size:12px}
+.strip{width:100%;height:18px;border-radius:9px;background:#000;display:block}
+
+/* music viz */
+.viz{width:100%;height:120px;border-radius:12px;background:#07070a;border:1px solid var(--line);display:block}
+.meter{height:8px;border-radius:4px;background:var(--s3);position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc)}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0}
+.bpm{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.beatdot{width:14px;height:14px;border-radius:50%;background:var(--s3);transition:background .05s}
+.beatdot.hit{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+
+/* stops editor */
+.stops{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stop{position:relative;width:52px}
+.stop input{height:52px}
+.stop button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);background:var(--s3);display:grid;place-items:center;padding:0}
+.addstop{width:52px;height:52px;border-radius:12px;border:1px dashed var(--line2);background:transparent;color:var(--mut);display:grid;place-items:center}
+
+/* toast / modal */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+@media (min-width:760px){.toasts{bottom:24px}}
+.toast{background:#22222d;border:1px solid var(--line2);color:var(--tx);padding:11px 16px;border-radius:14px;font-size:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .2s ease;display:flex;gap:10px;align-items:center}
+.toast.bad{border-color:rgba(255,69,58,.5)}
+.toast.ok{border-color:rgba(48,209,88,.45)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+@media (min-width:760px){.modal-bg{align-items:center}}
+.modal{background:var(--s1);border:1px solid var(--line2);border-radius:20px 20px 0 0;width:100%;max-width:460px;padding:20px 20px calc(20px + var(--safe-b))}
+@media (min-width:760px){.modal{border-radius:20px}}
+.modal h3{margin:0 0 6px;font-size:18px}
+.modal p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.modal .row{justify-content:flex-end;margin-top:16px}
+pre.log{background:#07070a;border:1px solid var(--line);border-radius:12px;padding:10px;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0 0;color:#b9b9c9}
+.connect-cta{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px}
+.connect-cta .big{width:72px;height:72px;border-radius:22px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center}
+.connect-cta .big .ic{width:34px;height:34px}
+.connect-cta h2{margin:4px 0 0;font-size:20px}
+.connect-cta p{margin:0;color:var(--mut);max-width:360px;font-size:14px}
+.kbd{font:12px ui-monospace,Menlo,monospace;background:var(--s3);border:1px solid var(--line2);border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
-<main>
-<header>
-  <span class="dot" id="dot"></span>
-  <h1>PZD LED<small id="status">Bağlı değil</small></h1>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-color" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.9 1.5-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4.1-4-7.5-9-7.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-px" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="19" height="7" rx="2"/><path d="M7 8.5v7M11.5 8.5v7M16 8.5v7"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-scene" viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+</svg>
 
-<div class="card">
-  <div class="row">
-    <button id="bConn" class="pri">Bağlan</button>
-    <button id="bOn" disabled>Aç</button>
-    <button id="bOff" disabled>Kapat</button>
-  </div>
-  <label>Genel parlaklık <span id="vBri">100</span></label>
-  <input id="bri" type="range" min="1" max="100" value="100">
-</div>
+<div class="app">
+  <!-- ===== SIDEBAR (tablet/pc) ===== -->
+  <aside class="side">
+    <div class="brand"><div class="logo"><span></span></div><div class="brand-txt"><b>PZD LED</b><small>PeyZeDex</small></div></div>
+    <nav id="sideNav"></nav>
+    <div class="devcard" id="sideDev"></div>
+  </aside>
 
-<!-- RENK -->
-<section class="tab show" id="t-renk">
-  <div class="card">
-    <canvas id="wheel" width="600" height="600"></canvas>
-    <div class="sw" id="sw"></div>
-    <label style="margin-top:12px">Doygunluk <span id="vSat">100</span></label>
-    <input id="sat" type="range" min="0" max="100" value="100">
-    <label>Hassas renk</label>
-    <input id="pick" type="color" value="#ff0000">
-  </div>
-</section>
-
-<!-- EFEKT -->
-<section class="tab" id="t-efekt">
-  <div class="card">
-    <div class="seg" id="efTip">
-      <button data-t="dyn" class="sel">Hareketli (1-100)</button>
-      <button data-t="fix">Sabit (1-10)</button>
-    </div>
-    <label>Hız <span id="vSpd">50</span></label>
-    <input id="spd" type="range" min="1" max="100" value="50">
-    <div id="fixOpts" style="display:none">
-      <div class="row" style="margin-top:8px">
-        <div style="flex:1"><label style="margin-top:0">Ön renk</label><input id="fg" type="color" value="#ff0000"></div>
-        <div style="flex:1"><label style="margin-top:0">Arka renk</label><input id="bg" type="color" value="#0000ff"></div>
+  <!-- ===== MAIN ===== -->
+  <main>
+    <header class="top">
+      <div class="top-row">
+        <div class="grow" style="flex:1">
+          <h1 id="pageTitle">Kontrol</h1>
+          <div class="sub" id="topSub"><span class="dot" id="topDot" style="display:inline-block;margin-right:6px;vertical-align:middle"></span><span id="topStatus">Bağlı değil</span></div>
+        </div>
+        <button class="icon-btn mob-only" id="mAuto" aria-label="Otomasyon"><svg class="ic"><use href="#i-clock"/></svg></button>
+        <button class="icon-btn mob-only" id="mSet" aria-label="Ayarlar"><svg class="ic"><use href="#i-gear"/></svg></button>
+        <button class="icon-btn" id="topPwr" aria-label="Aç / kapat"><svg class="ic"><use href="#i-power"/></svg></button>
       </div>
-      <div class="row" style="margin-top:8px"><button id="bDir">Yön: İleri</button></div>
+      <div class="mstrip"><canvas class="stripcv" height="14"></canvas></div>
+    </header>
+
+    <div class="pages">
+
+      <!-- ===== KONTROL ===== -->
+      <section class="page show" data-page="kontrol">
+        <div class="cols two">
+          <div class="card span2" id="connectCard">
+            <div class="connect-cta">
+              <div class="big"><svg class="ic"><use href="#i-bt"/></svg></div>
+              <h2>LED şeridine bağlan</h2>
+              <p>Zengge uygulamasını kapat, Bluetooth'u aç ve listeden <b>LEDnetWF</b> cihazını seç.</p>
+              <button class="btn primary" data-act="connect" style="min-width:200px"><svg class="ic"><use href="#i-bt"/></svg>Bağlan</button>
+              <p class="hint" id="btSupport"></p>
+            </div>
+          </div>
+
+          <div class="card span2">
+            <div class="hero">
+              <button class="pwr" id="pwrBig" aria-label="Aç / kapat"><svg class="ic"><use href="#i-power"/></svg></button>
+              <div class="grow">
+                <div class="row" style="justify-content:space-between"><span class="lbl">Parlaklık</span><span class="val"><span id="briVal">100</span>%</span></div>
+                <input type="range" id="bri" min="1" max="100" value="100" aria-label="Parlaklık">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><div class="grow"><h3>Renk</h3><p>Tekerlekten seç ya da dokun</p></div></div>
+            <div class="wheel-wrap" id="wheelWrap"><canvas id="wheel" width="560" height="560"></canvas><div class="knob" id="knob"></div></div>
+            <div class="sl"><div class="sl-h"><span>Doygunluk</span><output id="satVal">100</output></div><input type="range" id="sat" min="0" max="100" value="100"></div>
+            <div class="row"><input type="color" id="pick" value="#ff0000" style="flex:1" aria-label="Hassas renk"><input class="inp" id="hexIn" value="#FF0000" style="flex:1;font-family:ui-monospace,monospace" aria-label="Hex"></div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-h"><div class="grow"><h3>Hazır renkler</h3></div></div>
+              <div class="sw" id="swMain"></div>
+              <div class="whites" id="whites"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div class="grow"><h3>Presetler</h3><p>O anki ayarı kaydet, tek dokunuşla geri getir</p></div>
+                <button class="btn soft" data-act="savePreset"><svg class="ic sm"><use href="#i-save"/></svg>Kaydet</button></div>
+              <div class="list" id="presetList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EFEKTLER ===== -->
+      <section class="page" data-page="efekt">
+        <div class="cols two">
+          <div class="card span2">
+            <div class="seg" id="efType"><button data-v="dyn" class="sel">Hareketli efektler · 100</button><button data-v="fix">Sabit desenler · 10</button></div>
+            <div class="cols two" style="margin-top:6px">
+              <div class="sl"><div class="sl-h"><span>Hız</span><output id="efSpdV">50</output></div><input type="range" id="efSpd" min="1" max="100" value="50"></div>
+              <div id="fixOpts" style="display:none">
+                <div class="fgrid" style="margin-top:8px">
+                  <label class="fld">Ön renk<input type="color" id="fxFg" value="#ff0000"></label>
+                  <label class="fld">Arka renk<input type="color" id="fxBg" value="#0000ff"></label>
+                </div>
+                <label class="tg" style="margin-top:6px"><span class="grow"><span class="t">Ters yön</span></span><input type="checkbox" id="fxDir"><i></i></label>
+              </div>
+            </div>
+          </div>
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3 id="efNow">Efekt seç</h3><p>Kontrolcünün kendi efektleri — telefonu kapatsan da çalışır</p></div>
+              <div class="row"><button class="icon-btn" data-act="efPrev" aria-label="Önceki"><svg class="ic"><use href="#i-prev"/></svg></button><button class="icon-btn" data-act="efFav" id="efFavBtn" aria-label="Favori"><svg class="ic"><use href="#i-star"/></svg></button><button class="icon-btn" data-act="efNext" aria-label="Sonraki"><svg class="ic"><use href="#i-next"/></svg></button></div></div>
+            <div class="efgrid" id="efGrid"></div>
+          </div>
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Otomatik geçiş</h3><p>Efektleri belirli aralıkla kendisi değiştirir</p></div><button class="btn" id="autoBtn" data-act="auto"><svg class="ic sm"><use href="#i-play"/></svg>Başlat</button></div>
+            <div class="sl"><div class="sl-h"><span>Her efekt</span><output id="autoTV">15 sn</output></div><input type="range" id="autoT" min="3" max="120" value="15"></div>
+            <label class="tg"><span class="grow"><span class="t">Sadece favoriler</span><span class="d" style="display:block">★ ile işaretlediklerin arasında dolaşır</span></span><input type="checkbox" id="autoFav"><i></i></label>
+            <label class="tg"><span class="grow"><span class="t">Karışık sıra</span></span><input type="checkbox" id="autoRnd"><i></i></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PİKSEL ===== -->
+      <section class="page" data-page="piksel">
+        <div class="seg" id="pxTab" style="margin-bottom:14px"><button data-v="live" class="sel">Canlı piksel efektleri</button><button data-v="pat">Desen stüdyosu</button></div>
+        <div id="pxLiveBox" class="cols two">
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Piksel efektleri</h3><p>Her LED ayrı renk alır · telefon canlı çizer</p></div><button class="btn" data-act="pxStop"><svg class="ic sm"><use href="#i-stop"/></svg>Durdur</button></div>
+            <div class="tiles" id="pxTiles"></div>
+          </div>
+          <div class="card span2">
+            <div class="cols two">
+              <div class="sl"><div class="sl-h"><span>Hız</span><output id="pxSpdV">50</output></div><input type="range" id="pxSpd" min="1" max="100" value="50"></div>
+              <div class="sl"><div class="sl-h"><span>Kare hızı (FPS)</span><output id="pxFpsV">14</output></div><input type="range" id="pxFps" min="4" max="30" value="14"></div>
+            </div>
+            <div class="sec-t">Ana renk (bazı efektlerde)</div>
+            <div class="sw" id="swPx"></div>
+            <p class="hint" style="margin-top:10px">Takılma olursa FPS'i düşür. LED sayısı <b>Ayarlar → Şerit</b>'ten okunur.</p>
+          </div>
+        </div>
+        <div id="pxPatBox" class="cols two" style="display:none">
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Desen stüdyosu</h3><p>Deseni çiz, hareketi kontrolcü kendisi yapsın — akıcı ve telefonsuz</p></div></div>
+            <div class="sec-t" style="margin-top:0">Hazır desenler</div>
+            <div class="chips" id="patPresets"></div>
+            <div class="sec-t">Renkler</div>
+            <div class="stops" id="stops"></div>
+            <div class="sec-t">Desen tipi</div>
+            <div class="seg" id="patStyle"><button data-v="grad" class="sel">Geçişli</button><button data-v="block">Bloklar</button><button data-v="dots">Noktalar</button></div>
+            <div class="cols two" style="margin-top:6px">
+              <div class="sl"><div class="sl-h"><span>Tekrar</span><output id="patRepV">1</output></div><input type="range" id="patRep" min="1" max="12" value="1"></div>
+              <div class="sl"><div class="sl-h"><span>Nokta aralığı</span><output id="patGapV">3</output></div><input type="range" id="patGap" min="2" max="10" value="3"></div>
+            </div>
+          </div>
+          <div class="card span2">
+            <div class="sec-t" style="margin-top:0">Hareket (kontrolcü yapar)</div>
+            <div class="seg" id="patMode"><button data-v="1">Sabit</button><button data-v="2" class="sel">Akan</button><button data-v="3">Strobe</button><button data-v="4">Zıplama</button><button data-v="5">Nefes</button></div>
+            <div class="cols two" style="margin-top:6px">
+              <div class="sl"><div class="sl-h"><span>Hız</span><output id="patSpdV">60</output></div><input type="range" id="patSpd" min="1" max="100" value="60"></div>
+              <label class="tg"><span class="grow"><span class="t">Ters yön</span></span><input type="checkbox" id="patDir"><i></i></label>
+            </div>
+            <div class="row" style="margin-top:8px"><button class="btn primary grow" data-act="patApply"><svg class="ic sm"><use href="#i-play"/></svg>Şeride uygula</button><button class="btn" data-act="patSave"><svg class="ic sm"><use href="#i-save"/></svg>Preset</button></div>
+            <label class="tg" style="margin-top:6px"><span class="grow"><span class="t">Değişiklikleri anında gönder</span></span><input type="checkbox" id="patLive" checked><i></i></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MÜZİK ===== -->
+      <section class="page" data-page="muzik">
+        <div class="cols two">
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Ses kaynağı</h3><p id="srcHint">Sesi kim dinlesin?</p></div></div>
+            <div class="seg" id="musSrc"><button data-v="mic" class="sel">Mikrofon</button><button data-v="sys" id="srcSysBtn">Sistem sesi (PC)</button><button data-v="dev">Cihaz mikrofonu</button></div>
+          </div>
+
+          <div class="card span2" id="musAppBox">
+            <div class="row" style="align-items:center">
+              <button class="btn primary" id="musBtn" data-act="musToggle" style="min-width:150px"><svg class="ic sm"><use href="#i-mic"/></svg>Dinlemeye başla</button>
+              <div class="grow"></div>
+              <span class="beatdot" id="beatDot"></span>
+              <div style="text-align:right"><div class="bpm" id="bpmV">—</div><div class="hint">BPM</div></div>
+            </div>
+            <canvas class="viz" id="viz" style="margin-top:12px"></canvas>
+            <div class="meter" style="margin-top:10px"><i id="mLvl"></i><b id="mThr"></b></div>
+            <div class="sec-t">Işık modu</div>
+            <div class="tiles" id="musModes"></div>
+          </div>
+
+          <div class="card" id="musSetBox">
+            <div class="card-h"><div class="grow"><h3>Ayarlar</h3></div></div>
+            <div class="sl"><div class="sl-h"><span>Hassasiyet</span><output id="mSensV">60</output></div><input type="range" id="mSens" min="1" max="100" value="60"></div>
+            <div class="sl"><div class="sl-h"><span>Sönme hızı</span><output id="mDecV">55</output></div><input type="range" id="mDec" min="1" max="100" value="55"></div>
+            <div class="sl"><div class="sl-h"><span>Taban parlaklık</span><output id="mFloorV">0</output></div><input type="range" id="mFloor" min="0" max="40" value="0"></div>
+            <div class="sec-t">Renk</div>
+            <div class="sw" id="swMus"></div>
+          </div>
+          <div class="card" id="musFxBox">
+            <div class="card-h"><div class="grow"><h3>Akıllı özellikler</h3></div></div>
+            <label class="tg"><span class="grow"><span class="t">Vuruşta renk değiştir</span></span><input type="checkbox" id="mRain"><i></i></label>
+            <label class="tg"><span class="grow"><span class="t">Drop algılama</span><span class="d" style="display:block">Bas girince strobe + renk patlaması</span></span><input type="checkbox" id="mDrop" checked><i></i></label>
+            <label class="tg"><span class="grow"><span class="t">Sahneleri tempoya kilitle</span><span class="d" style="display:block">Dinleme açıkken sahne hızı BPM'i takip eder</span></span><input type="checkbox" id="mLock"><i></i></label>
+            <p class="hint" style="margin-top:6px">Sistem sesi PC'de çalışır: paylaşım penceresinde <b>ekran/sekme</b> seç ve <b>"Sesi de paylaş"</b> kutusunu işaretle.</p>
+          </div>
+
+          <div class="card span2" id="musDevBox" style="display:none">
+            <div class="card-h"><div class="grow"><h3>Cihaz mikrofonu</h3><p>Sesi kontrolcünün kendi mikrofonu dinler — telefonu kapatabilirsin</p></div></div>
+            <div class="cols two">
+              <div>
+                <div class="sl"><div class="sl-h"><span>Müzik efekti</span><output id="dmEfV">1</output></div><input type="range" id="dmEf" min="1" max="16" value="1"></div>
+                <div class="sl"><div class="sl-h"><span>Mikrofon hassasiyeti</span><output id="dmSensV">60</output></div><input type="range" id="dmSens" min="1" max="100" value="60"></div>
+                <label class="tg"><span class="grow"><span class="t">Tüm renkler modu</span></span><input type="checkbox" id="dmAll"><i></i></label>
+              </div>
+              <div>
+                <div class="fgrid"><label class="fld">Ön renk<input type="color" id="dmFg" value="#ff0000"></label><label class="fld">Arka renk<input type="color" id="dmBg" value="#000000"></label></div>
+                <div class="row" style="margin-top:14px"><button class="btn primary grow" data-act="dmOn">Aç</button><button class="btn grow" data-act="dmOff">Kapat</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SAHNELER ===== -->
+      <section class="page" data-page="sahne">
+        <div class="cols two">
+          <div class="card span2">
+            <div class="row">
+              <div class="grow"><h3 style="margin:0;font-size:16px" id="scNow">Sahne seçilmedi</h3><p class="hint" style="margin:2px 0 0">Telefon üretir, şeride canlı yollar</p></div>
+              <button class="btn" data-act="scRandom" id="scRndBtn"><svg class="ic sm"><use href="#i-dice"/></svg>Karıştır</button>
+              <button class="btn" data-act="scStop"><svg class="ic sm"><use href="#i-stop"/></svg>Durdur</button>
+            </div>
+            <div class="cols two" style="margin-top:6px">
+              <div class="sl"><div class="sl-h"><span>Hız</span><output id="scSpdV">50</output></div><input type="range" id="scSpd" min="1" max="100" value="50"></div>
+              <div class="sl"><div class="sl-h"><span>Geçiş yumuşaklığı</span><output id="scSmV">60</output></div><input type="range" id="scSm" min="0" max="100" value="60"></div>
+            </div>
+          </div>
+          <div class="span2 stack" id="scWrap"></div>
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Kendi sahneni yap</h3><p>Renkleri seç, geçiş tipini belirle, kaydet</p></div></div>
+            <div class="stops" id="csStops"></div>
+            <div class="sec-t">Geçiş tipi</div>
+            <div class="seg" id="csType"><button data-v="flow" class="sel">Akış</button><button data-v="cut">Keskin</button><button data-v="breathe">Nefes</button><button data-v="flash">Flaş</button></div>
+            <div class="cols two" style="margin-top:6px">
+              <div class="sl"><div class="sl-h"><span>Renk başına süre</span><output id="csDurV">2.0 sn</output></div><input type="range" id="csDur" min="1" max="100" value="20"></div>
+              <label class="fld">Sahne adı<input id="csName" placeholder="Benim sahnem" maxlength="24"></label>
+            </div>
+            <div class="row" style="margin-top:10px"><button class="btn grow" data-act="csPreview"><svg class="ic sm"><use href="#i-play"/></svg>Önizle</button><button class="btn primary grow" data-act="csSave"><svg class="ic sm"><use href="#i-save"/></svg>Kaydet</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== OTOMASYON ===== -->
+      <section class="page" data-page="oto">
+        <div class="cols two">
+          <div class="card">
+            <div class="card-h"><div class="grow"><h3>Uyku zamanlayıcı</h3><p id="slpInfo">Kapalı</p></div><svg class="ic"><use href="#i-moon"/></svg></div>
+            <div class="chips" id="slpChips"><button class="chip" data-m="5">5 dk</button><button class="chip" data-m="15">15 dk</button><button class="chip" data-m="30">30 dk</button><button class="chip" data-m="60">1 sa</button><button class="chip" data-m="90">1.5 sa</button><button class="chip" data-m="0">İptal</button></div>
+            <label class="tg" style="margin-top:8px"><span class="grow"><span class="t">Son dakikada yavaşça kıs</span></span><input type="checkbox" id="slpFade" checked><i></i></label>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="grow"><h3>Gün doğumu alarmı</h3><p id="srInfo">Kapalı</p></div><svg class="ic"><use href="#i-sun"/></svg></div>
+            <div class="fgrid"><label class="fld">Uyanış saati<input type="time" id="srTime" value="07:30"></label><label class="fld">Süre<select id="srDur"><option value="10">10 dk</option><option value="20" selected>20 dk</option><option value="30">30 dk</option><option value="45">45 dk</option></select></label></div>
+            <label class="tg" style="margin-top:6px"><span class="grow"><span class="t">Alarm açık</span></span><input type="checkbox" id="srOn"><i></i></label>
+            <div class="row" style="margin-top:4px"><button class="btn grow" data-act="srTest"><svg class="ic sm"><use href="#i-play"/></svg>Hızlı dene (30 sn)</button></div>
+          </div>
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Programlar</h3><p>Belirli saatte aç, kapat ya da preset uygula</p></div><button class="btn soft" data-act="schAdd"><svg class="ic sm"><use href="#i-plus"/></svg>Ekle</button></div>
+            <div class="list" id="schList"></div>
+          </div>
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Sesli komut</h3><p id="vcInfo">Mikrofona bas ve söyle</p></div><button class="icon-btn" id="vcBtn" data-act="voice" aria-label="Sesli komut"><svg class="ic"><use href="#i-mic"/></svg></button></div>
+            <div class="chips">
+              <span class="chip">"kırmızı yap"</span><span class="chip">"kapat"</span><span class="chip">"parlaklık yüzde 40"</span><span class="chip">"polis modu"</span><span class="chip">"gökkuşağı"</span><span class="chip">"efekt 12"</span><span class="chip">"müzik modu"</span><span class="chip">"daha parlak"</span>
+            </div>
+          </div>
+          <div class="card span2"><p class="hint" style="margin:0">⏰ Zamanlayıcılar telefonda çalışır: uygulama açık ve ekran açık kalmalı (gece şarjda bırak). Kontrolcünün kendi zamanlayıcı komutu henüz çözülmediği için cihaza kaydedilemiyor.</p></div>
+        </div>
+      </section>
+
+      <!-- ===== AYARLAR ===== -->
+      <section class="page" data-page="ayar">
+        <div class="cols two">
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Cihazlar</h3><p>Birden fazla kontrolcü ekle — hepsi senkron çalışır</p></div><button class="btn soft" data-act="connect"><svg class="ic sm"><use href="#i-plus"/></svg>Cihaz ekle</button></div>
+            <div class="list" id="devList"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="grow"><h3>Şerit ayarları</h3><p id="stripInfo">Bağlanınca okunur</p></div><svg class="ic"><use href="#i-chip"/></svg></div>
+            <div class="fgrid">
+              <label class="fld">LED / segment<input type="number" id="stPts" min="1" max="2048" value="60" inputmode="numeric"></label>
+              <label class="fld">Segment<input type="number" id="stSeg" min="1" max="64" value="1" inputmode="numeric"></label>
+              <label class="fld">Çip tipi<select id="stIc"></select></label>
+              <label class="fld">Renk sırası<select id="stOrd"></select></label>
+            </div>
+            <div class="row" style="margin-top:12px"><button class="btn grow" data-act="stRead">Oku</button><button class="btn grow" data-act="stTest">Renk sırası testi</button><button class="btn primary grow" data-act="stWrite">Cihaza yaz</button></div>
+            <p class="hint" style="margin-top:10px">Test, ilk 3 LED'i <b>kırmızı · yeşil · mavi</b> yakar. Sıra farklıysa renk sırasını değiştirip tekrar yaz.</p>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="grow"><h3>Uygulama</h3></div></div>
+            <label class="tg"><span class="grow"><span class="t">Arayüz rengi LED'i takip etsin</span></span><input type="checkbox" id="opAcc" checked><i></i></label>
+            <label class="tg"><span class="grow"><span class="t">Titreşim</span></span><input type="checkbox" id="opHap" checked><i></i></label>
+            <label class="tg"><span class="grow"><span class="t">Açılışta otomatik bağlan</span><span class="d" style="display:block">Tarayıcı izin veriyorsa</span></span><input type="checkbox" id="opAuto" checked><i></i></label>
+            <div class="row" style="margin-top:8px"><button class="btn grow" data-act="install" id="instBtn"><svg class="ic sm"><use href="#i-down"/></svg>Ana ekrana ekle</button></div>
+          </div>
+          <div class="card span2">
+            <div class="card-h"><div class="grow"><h3>Geliştirici</h3><p id="devInfo">—</p></div><button class="btn" data-act="query">Durumu sorgula</button></div>
+            <div class="row"><input class="inp grow" id="rawIn" placeholder="Ham komut (hex) — örn. 42 05 50 64" style="flex:1;font-family:ui-monospace,monospace"><button class="btn" data-act="raw">Gönder</button></div>
+            <p class="hint" style="margin-top:6px">Checksum ve sarmalayıcı otomatik eklenir.</p>
+            <pre class="log" id="log"></pre>
+          </div>
+        </div>
+      </section>
     </div>
-    <label>Efektler <span id="vEf">—</span></label>
-    <div class="grid" id="efGrid"></div>
-    <div class="row" style="margin-top:10px">
-      <button id="bPrev">◀ Önceki</button>
-      <button id="bFav">☆ Favori</button>
-      <button id="bNext">Sonraki ▶</button>
+  </main>
+
+  <!-- ===== LIVE PANEL (pc) ===== -->
+  <aside class="live">
+    <div class="orb" id="orb"><div class="now"><b id="nowT">Hazır</b><small id="nowD">Bağlantı bekleniyor</small></div></div>
+    <canvas class="strip stripcv" height="18"></canvas>
+    <div class="card" style="padding:14px">
+      <div class="row"><button class="pwr" id="pwrLive" style="width:48px;height:48px" aria-label="Aç / kapat"><svg class="ic"><use href="#i-power"/></svg></button>
+        <div class="grow"><div class="sl-h" style="margin:0"><span>Parlaklık</span><output id="briVal2">100</output></div><input type="range" id="bri2" min="1" max="100" value="100" aria-label="Parlaklık"></div></div>
     </div>
-    <div class="row" style="margin-top:8px">
-      <button id="bAuto">Otomatik geçiş: Kapalı</button>
-    </div>
-    <label>Geçiş süresi <span id="vAutoT">15 sn</span></label>
-    <input id="autoT" type="range" min="3" max="120" value="15">
-    <div class="row" style="margin-top:6px"><button id="bFavOnly">Sadece favorilerde dolaş: Kapalı</button></div>
-    <div class="hint">Zengge'de efektlerin adı yok, sadece numaraları var. Beğendiklerini ☆ ile işaretle, otomatik geçişte sadece onları dolaşabilirsin.</div>
-  </div>
-</section>
+    <div class="card" style="padding:14px"><div class="sec-t" style="margin-top:0">Hızlı renk</div><div class="sw" id="swLive"></div></div>
+    <div class="card" style="padding:14px"><div class="sec-t" style="margin-top:0">Presetler</div><div class="list" id="presetList2"></div></div>
+    <div class="hint" style="padding:0 4px">Kısayollar: <span class="kbd">Boşluk</span> aç/kapat · <span class="kbd">↑↓</span> parlaklık · <span class="kbd">1-7</span> sayfalar</div>
+  </aside>
 
-<!-- MÜZİK -->
-<section class="tab" id="t-muzik">
-  <div class="card">
-    <h2>Mikrofon kaynağı</h2>
-    <div class="seg" id="micSrc">
-      <button data-s="phone" class="sel">📱 Telefon</button>
-      <button data-s="dev">🔌 Cihaz (dahili)</button>
-    </div>
-  </div>
-
-  <div class="card" id="phoneBox">
-    <div id="orb"></div>
-    <div class="meter"><i id="mLvl"></i><b id="mThr"></b></div>
-    <div class="row" style="margin-top:12px"><button id="bMic" class="pri" disabled>🎤 Başlat</button></div>
-    <label>Mod</label>
-    <div class="seg" id="mMode">
-      <button data-m="beat" class="sel">Vuruş</button>
-      <button data-m="level">Seviye</button>
-      <button data-m="strobe">Strobe</button>
-      <button data-m="spec">Frekans→Renk</button>
-    </div>
-    <label>Hassasiyet <span id="vSens"></span></label>
-    <input id="sens" type="range" min="1" max="100" value="60">
-    <label>Sönme hızı <span id="vDecay"></span></label>
-    <input id="decay" type="range" min="1" max="100" value="55">
-    <label>Taban parlaklık <span id="vFloor"></span></label>
-    <input id="floor" type="range" min="0" max="40" value="0">
-    <label>Renk</label>
-    <div class="sw" id="msw"></div>
-    <div class="row" style="margin-top:8px"><button id="bRain">Vuruşta renk değiştir: Kapalı</button></div>
-    <div class="hint">Telefon modu sesi kendisi analiz eder, kontrolcüye saniyede ~28 komut yollar. Ekran açık kalmalı.</div>
-  </div>
-
-  <div class="card" id="devBox" style="display:none">
-    <label style="margin-top:0">Müzik efekti <span id="vDme">1</span></label>
-    <input id="dme" type="range" min="1" max="16" value="1">
-    <div class="row" style="margin-top:6px"><button id="bAllC">Tüm renkler (255): Kapalı</button></div>
-    <div class="row" style="margin-top:8px">
-      <div style="flex:1"><label style="margin-top:0">Ön renk</label><input id="dfg" type="color" value="#ff0000"></div>
-      <div style="flex:1"><label style="margin-top:0">Arka renk</label><input id="dbg" type="color" value="#000000"></div>
-    </div>
-    <label>Mikrofon hassasiyeti <span id="vDs">60</span></label>
-    <input id="dsens" type="range" min="1" max="100" value="60">
-    <div class="row" style="margin-top:12px">
-      <button id="bDevOn" class="pri" disabled>Cihaz mikrofonunu aç</button>
-      <button id="bDevOff" disabled>Kapat</button>
-    </div>
-    <div class="hint">Bu modda sesi kontrolcünün kendi mikrofonu dinler. Telefonu kapatabilirsin, efekt devam eder. Ayar değiştirince otomatik yeniden gönderilir.</div>
-  </div>
-</section>
-
-<!-- SAHNE -->
-<section class="tab" id="t-sahne">
-  <div class="card">
-    <div class="row" style="align-items:flex-start">
-      <div id="scOrb" style="width:54px;height:54px;flex:none;border-radius:50%;background:#000;box-shadow:0 0 0 1px var(--line)"></div>
-      <div style="flex:1"><h2 id="scNow">Sahne seçilmedi</h2><div class="hint" style="margin:0">Sahneleri telefon üretip şeride canlı yollar. Ekran açık kalmalı.</div></div>
-    </div>
-    <label>Hız <span id="vSs">50</span></label>
-    <input id="ss" type="range" min="1" max="100" value="50">
-    <label>Geçiş yumuşaklığı <span id="vSm">60</span></label>
-    <input id="sm" type="range" min="0" max="100" value="60">
-    <div class="row" style="margin-top:10px"><button id="bScStop">⏹ Durdur</button><button id="bScRnd">🎲 Sahne karıştır: Kapalı</button></div>
-  </div>
-  <div id="scnWrap"></div>
-  <div class="card">
-    <h2>Uyku zamanlayıcı</h2>
-    <div class="row" style="margin-top:8px" id="tmr">
-      <button data-m="15">15 dk</button><button data-m="30">30 dk</button><button data-m="60">60 dk</button><button data-m="0">İptal</button>
-    </div>
-    <div class="hint" id="tmrInfo">Sayfa açık kaldığı sürece çalışır.</div>
-  </div>
-</section>
-
-<!-- CİHAZ -->
-<section class="tab" id="t-cihaz">
-  <div class="card">
-    <h2>Cihaz bilgisi</h2>
-    <div class="hint" id="devInfo">Bağlanınca durum sorgulanır.</div>
-    <div class="row" style="margin-top:10px"><button id="bQuery" disabled>Durumu sorgula</button></div>
-    <label>Ham komut gönder (hex, sarmalayıcısız)</label>
-    <div class="row"><input id="raw" style="flex:3;min-height:44px;background:#0e0e13;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px" placeholder="örn. 42 01 32 64"><button id="bRaw" disabled>Gönder</button></div>
-    <div class="hint">Checksum otomatik eklenir.</div>
-    <pre id="log"></pre>
-  </div>
-</section>
-</main>
-
-<nav><div id="nav">
-  <button data-t="renk" class="sel"><b>🎨</b>Renk</button>
-  <button data-t="efekt"><b>✨</b>Efekt</button>
-  <button data-t="muzik"><b>🎵</b>Müzik</button>
-  <button data-t="sahne"><b>🌈</b>Sahne</button>
-  <button data-t="cihaz"><b>⚙️</b>Cihaz</button>
-</div></nav>
-
-<script>
-{
-const $ = id => document.getElementById(id);
-const store = { get(k,d){try{const v=localStorage.getItem('pzd_'+k);return v==null?d:JSON.parse(v)}catch(_){return d}}, set(k,v){try{localStorage.setItem('pzd_'+k,JSON.stringify(v))}catch(_){}} };
-const hex = a => [...a].map(b=>b.toString(16).padStart(2,'0')).join(' ');
-const log = (t) => { const l=$('log'); l.textContent = (new Date().toLocaleTimeString()+' '+t+'\n'+l.textContent).slice(0,4000); };
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-
-/* ================= PROTOKOL (Zengge LEDnetWF, 0xA3 Symphony) ================= */
-let chr=null, dev=null, seq=0;
-function wrap(payload, fam=0x0b){
-  let cs=0; for(const b of payload) cs=(cs+b)&0xff;
-  const p=[...payload, cs]; seq=(seq+1)&0xff;
-  return new Uint8Array([0x00,seq,0x80,0x00,(p.length>>8)&0xff,p.length&0xff,(p.length+1)&0xff,fam,...p]);
-}
-const P = {
-  power: on => wrap([0x3b,on?0x23:0x24,0,0,0,0,0,0,0,0x32,0,0]),
-  hsv: (h,s,v) => { const hh=Math.round(((h%360)+360)%360)%360, hs=hh*128+clamp(Math.round(s),0,100);
-    return wrap([0x3b,0xa1,hs>>8,hs&0xff,clamp(Math.round(v),0,100),0,0,0,0,0,0,0]); },
-  bright: b => wrap([0x3b,0x01,0,0,b,0,b,0,0,0,0,0]),
-  effect: (id,spd,bri) => wrap([0x42,id,clamp(spd,1,100),clamp(bri,1,100)]),
-  fixed: (id,fg,bg,spd,dir) => wrap([0x41,id,...fg,...bg,clamp(spd,0,100),dir?1:0,0x00,0xf0]),
-  mic: (on,eff,fg,bg,sens,bri) => wrap([0x73,on?1:0,0x27,eff,...fg,...bg,clamp(sens,0,100),clamp(bri,1,100)]),
-  query: () => { seq=(seq+1)&0xff; return new Uint8Array([0x00,seq,0x80,0x00,0x00,0x04,0x05,0x0a,0x81,0x8a,0x8b,0x96]); }
-};
-
-/* gönderim kuyruğu: komutlar sırayla, akış değerleri "son değer kazanır" */
-const cmdQ=[]; let stream=null, busy=false, lastKey='';
-async function write(b){ if(!chr) return; if(chr.writeValueWithoutResponse) await chr.writeValueWithoutResponse(b); else await chr.writeValue(b); }
-function send(b){ if(!chr) return; cmdQ.push(b); }
-function streamSet(b,key){ if(key===lastKey) return; stream={b,key}; }
-setInterval(async()=>{
-  if(busy||!chr) return;
-  let item=null, key=null;
-  if(cmdQ.length){ item=cmdQ.shift(); lastKey=''; }
-  else if(stream){ item=stream.b; key=stream.key; stream=null; }
-  if(!item) return;
-  busy=true;
-  try{ await write(item); if(key) lastKey=key; }catch(e){ log('yazma hatası: '+e.message); }
-  busy=false;
-},30);
-
-/* ================= BAĞLANTI ================= */
-const needConn=['bOn','bOff','bMic','bDevOn','bDevOff','bQuery','bRaw'];
-function setConn(ok,txt){ $('dot').classList.toggle('on',ok); $('status').textContent=txt; needConn.forEach(i=>$(i).disabled=!ok); $('bConn').textContent=ok?'Bağlı ✓':'Bağlan'; $('bConn').classList.toggle('pri',!ok); }
-async function connectGatt(){
-  const gatt=await dev.gatt.connect();
-  const svc=await gatt.getPrimaryService(0xffff);
-  chr=await svc.getCharacteristic(0xff01);
-  try{
-    const n=await svc.getCharacteristic(0xff02);
-    await n.startNotifications();
-    n.addEventListener('characteristicvaluechanged',e=>onNotify(new Uint8Array(e.target.value.buffer)));
-  }catch(e){ log('bildirim açılamadı: '+e.message); }
-  const m=(dev.name||'').match(/LEDnetWF(\w{2})(\w{4})/i);
-  setConn(true,(dev.name||'LED')+(m?` · ürün 0x${m[2].replace(/^00/,'').toUpperCase()}`:''));
-  if(m) $('devInfo').textContent=`Ad: ${dev.name}\nBLE sürüm: ${parseInt(m[1],16)} · Ürün kodu: 0x${m[2].toUpperCase()}`;
-  send(P.query());
-}
-$('bConn').onclick=async()=>{
-  if(chr) return;
-  if(!navigator.bluetooth){ setConn(false,"Web Bluetooth yok — Android'de Chrome ile aç"); return; }
-  try{
-    setConn(false,'Cihaz seçiliyor...');
-    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'LEDnet'},{namePrefix:'IOTB'}],optionalServices:[0xffff,0xfe00]});
-    dev.addEventListener('gattserverdisconnected',async()=>{
-      chr=null; setConn(false,'Bağlantı koptu, yeniden deneniyor...');
-      for(let i=0;i<3&&!chr;i++){ try{ await new Promise(r=>setTimeout(r,1200)); await connectGatt(); }catch(_){} }
-      if(!chr) setConn(false,'Bağlantı koptu. Bağlan’a bas.');
-    });
-    await connectGatt();
-  }catch(e){ setConn(false,'Hata: '+e.message); }
-};
-function onNotify(d){
-  log('← '+hex(d));
-  // sarmalayıcı içinde 0x81 durum cevabı arayalım
-  const i=d.indexOf(0x81);
-  if(i>=0 && d.length-i>=14){
-    const s=d.slice(i);
-    $('devInfo').textContent=($('devInfo').textContent.split('\n—')[0])+`\n— Durum: ${s[2]===0x23?'AÇIK':'KAPALI'} · mod 0x${s[3].toString(16)} · alt 0x${s[4].toString(16)} · sürüm ${s[10]}`;
-  }
-}
-$('bOn').onclick=()=>send(P.power(true));
-$('bOff').onclick=()=>{ stopAll(); send(P.power(false)); };
-$('bQuery').onclick=()=>send(P.query());
-$('bRaw').onclick=()=>{
-  const b=($('raw').value.match(/[0-9a-f]{2}/gi)||[]).map(x=>parseInt(x,16));
-  if(!b.length) return; const p=wrap(b); log('→ '+hex(p)); send(p);
-};
-
-/* ================= GENEL ================= */
-let hue=store.get('hue',0), sat=100, bri=+store.get('bri',100);
-$('bri').value=bri; $('vBri').textContent=bri;
-let mode='color'; // color | effect | fixed | phone | dev | scene
-$('bri').oninput=e=>{
-  bri=+e.target.value; $('vBri').textContent=bri; store.set('bri',bri);
-  if(mode==='color') streamSet(P.hsv(hue,sat,bri),'c'+hue+sat+bri);
-  else if(mode==='effect') streamSet(P.effect(curEf,+$('spd').value,bri),'e'+curEf+bri);
-  else if(mode==='dev') sendDevMic();
-  else if(mode==='fixed') streamSet(P.bright(bri),'b'+bri);
-};
-function stopAll(){ stopMic(); stopScene(); stopAuto(); if(typeof stopRnd==='function') stopRnd(); }
-
-/* sekmeler */
-$('nav').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-  [...$('nav').children].forEach(x=>x.classList.toggle('sel',x===b));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('show',t.id==='t-'+b.dataset.t));
-  store.set('tab',b.dataset.t);
-};
-{ const t=store.get('tab','renk'); const b=[...$('nav').children].find(x=>x.dataset.t===t); if(b) b.click(); }
-
-/* ================= RENK ================= */
-const W=$('wheel'), wc=W.getContext('2d');
-(function drawWheel(){
-  const r=300; const img=wc.createImageData(600,600);
-  for(let y=0;y<600;y++)for(let x=0;x<600;x++){
-    const dx=x-r,dy=y-r,d=Math.hypot(dx,dy); const i=(y*600+x)*4;
-    if(d>r){img.data[i+3]=0;continue;}
-    const h=(Math.atan2(dy,dx)*180/Math.PI+360)%360, s=d/r;
-    const [R,G,B]=hsv2rgb(h,s*100,100); img.data[i]=R;img.data[i+1]=G;img.data[i+2]=B;img.data[i+3]=255;
-  }
-  wc.putImageData(img,0,0);
-})();
-function wheelPick(e){
-  const rc=W.getBoundingClientRect(); const x=(e.clientX-rc.left)/rc.width*2-1, y=(e.clientY-rc.top)/rc.height*2-1;
-  const d=Math.min(1,Math.hypot(x,y)); hue=(Math.atan2(y,x)*180/Math.PI+360)%360; sat=Math.round(d*100);
-  $('sat').value=sat; $('vSat').textContent=sat; applyColor();
-}
-let wDown=false;
-W.addEventListener('pointerdown',e=>{wDown=true;W.setPointerCapture(e.pointerId);wheelPick(e)});
-W.addEventListener('pointermove',e=>{if(wDown)wheelPick(e)});
-W.addEventListener('pointerup',()=>wDown=false);
-function applyColor(){ stopAll(); mode='color'; store.set('hue',hue); streamSet(P.hsv(hue,sat,bri),'c'+Math.round(hue)+sat+bri); }
-const swatches=[0,15,30,55,120,175,210,240,265,290,320,340];
-function mkSw(el,fn){ el.innerHTML=[...swatches,'w'].map(h=>`<button data-h="${h}" style="background:${h==='w'?'#fff':`hsl(${h} 100% 50%)`}"></button>`).join(''); el.onclick=e=>{const h=e.target.dataset.h; if(h!==undefined) fn(h);} }
-mkSw($('sw'),h=>{ if(h==='w'){sat=0}else{hue=+h;sat=100} $('sat').value=sat;$('vSat').textContent=sat; applyColor(); });
-$('sat').oninput=e=>{sat=+e.target.value;$('vSat').textContent=sat;applyColor();};
-$('pick').oninput=e=>{ const [h,s]=hex2hsv(e.target.value); hue=h; sat=Math.round(s); $('sat').value=sat;$('vSat').textContent=sat; applyColor(); };
-
-/* ================= EFEKTLER ================= */
-let efTip='dyn', curEf=store.get('ef',1), dir=0, favs=new Set(store.get('favs',[]));
-function renderGrid(){
-  const n=efTip==='dyn'?100:10;
-  $('efGrid').innerHTML=Array.from({length:n},(_,i)=>i+1).map(i=>`<button data-i="${i}" class="${i===curEf&&(mode==='effect'||mode==='fixed')?'sel':''}">${i}${efTip==='dyn'&&favs.has(i)?'<i>★</i>':''}</button>`).join('');
-  $('bFav').textContent=favs.has(curEf)?'★ Favori':'☆ Favori';
-}
-$('efTip').onclick=e=>{ const t=e.target.dataset.t; if(!t) return; efTip=t; [...$('efTip').children].forEach(b=>b.classList.toggle('sel',b.dataset.t===t)); $('fixOpts').style.display=t==='fix'?'block':'none'; curEf=1; renderGrid(); };
-function playEffect(i){
-  stopMic(); stopScene();
-  curEf=i; $('vEf').textContent=(efTip==='dyn'?'Hareketli ':'Sabit ')+i; store.set('ef',i);
-  if(efTip==='dyn'){ mode='effect'; send(P.effect(i,+$('spd').value,bri)); }
-  else { mode='fixed'; send(P.fixed(i,hex2rgb($('fg').value),hex2rgb($('bg').value),+$('spd').value,dir)); }
-  renderGrid();
-}
-$('efGrid').onclick=e=>{ const b=e.target.closest('button'); if(b) { stopAuto(); playEffect(+b.dataset.i); } };
-$('spd').oninput=e=>{ $('vSpd').textContent=e.target.value; if(mode==='effect') streamSet(P.effect(curEf,+e.target.value,bri),'e'+curEf+e.target.value+bri); else if(mode==='fixed') streamSet(P.fixed(curEf,hex2rgb($('fg').value),hex2rgb($('bg').value),+e.target.value,dir),'f'+e.target.value); };
-['fg','bg'].forEach(k=>$(k).oninput=()=>{ if(mode==='fixed') streamSet(P.fixed(curEf,hex2rgb($('fg').value),hex2rgb($('bg').value),+$('spd').value,dir),'f'+$('fg').value+$('bg').value); });
-$('bDir').onclick=()=>{ dir^=1; $('bDir').textContent='Yön: '+(dir?'Geri':'İleri'); if(mode==='fixed') playEffect(curEf); };
-const maxEf=()=>efTip==='dyn'?100:10;
-$('bPrev').onclick=()=>playEffect(curEf<=1?maxEf():curEf-1);
-$('bNext').onclick=()=>playEffect(curEf>=maxEf()?1:curEf+1);
-$('bFav').onclick=()=>{ if(efTip!=='dyn') return; favs.has(curEf)?favs.delete(curEf):favs.add(curEf); store.set('favs',[...favs]); renderGrid(); };
-let autoTimer=null, favOnly=false;
-function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} $('bAuto').textContent='Otomatik geçiş: Kapalı'; $('bAuto').classList.remove('on'); }
-$('bAuto').onclick=()=>{
-  if(autoTimer){ stopAuto(); return; }
-  if(efTip!=='dyn') $('efTip').children[0].click();
-  const step=()=>{ const list=favOnly&&favs.size?[...favs].sort((a,b)=>a-b):Array.from({length:100},(_,i)=>i+1); const idx=list.indexOf(curEf); playEffect(list[(idx+1)%list.length]); };
-  step(); autoTimer=setInterval(step,+$('autoT').value*1000);
-  $('bAuto').textContent='Otomatik geçiş: Açık'; $('bAuto').classList.add('on');
-};
-$('autoT').oninput=e=>{ $('vAutoT').textContent=e.target.value+' sn'; if(autoTimer){ stopAuto(); $('bAuto').click(); } };
-$('bFavOnly').onclick=()=>{ favOnly=!favOnly; $('bFavOnly').textContent='Sadece favorilerde dolaş: '+(favOnly?'Açık':'Kapalı'); $('bFavOnly').classList.toggle('on',favOnly); };
-renderGrid();
-
-/* ================= MÜZİK ================= */
-let micSrc='phone';
-$('micSrc').onclick=e=>{ const s=e.target.dataset.s; if(!s) return; micSrc=s;
-  [...$('micSrc').children].forEach(b=>b.classList.toggle('sel',b.dataset.s===s));
-  $('phoneBox').style.display=s==='phone'?'block':'none'; $('devBox').style.display=s==='dev'?'block':'none';
-  if(s==='dev') stopMic();
-};
-/* --- cihaz mikrofonu --- */
-let allC=false;
-function sendDevMic(on=true){ send(P.mic(on, allC?255:+$('dme').value, hex2rgb($('dfg').value), hex2rgb($('dbg').value), +$('dsens').value, bri)); }
-$('bDevOn').onclick=()=>{ stopAll(); mode='dev'; sendDevMic(true); $('bDevOn').classList.add('on'); };
-$('bDevOff').onclick=()=>{ sendDevMic(false); mode='color'; $('bDevOn').classList.remove('on'); };
-$('bAllC').onclick=()=>{ allC=!allC; $('bAllC').textContent='Tüm renkler (255): '+(allC?'Açık':'Kapalı'); $('bAllC').classList.toggle('on',allC); if(mode==='dev') sendDevMic(); };
-$('dme').oninput=e=>{ $('vDme').textContent=e.target.value; if(mode==='dev') sendDevMic(); };
-$('dsens').oninput=e=>{ $('vDs').textContent=e.target.value; if(mode==='dev') sendDevMic(); };
-['dfg','dbg'].forEach(k=>$(k).oninput=()=>{ if(mode==='dev') sendDevMic(); });
-
-/* --- telefon mikrofonu --- */
-let mMode='beat', mHue=0, rain=false;
-$('mMode').onclick=e=>{ const m=e.target.dataset.m; if(!m) return; mMode=m; [...$('mMode').children].forEach(b=>b.classList.toggle('sel',b.dataset.m===m)); };
-mkSw($('msw'),h=>{ mHue=h==='w'?-1:+h; });
-$('bRain').onclick=()=>{ rain=!rain; $('bRain').textContent='Vuruşta renk değiştir: '+(rain?'Açık':'Kapalı'); $('bRain').classList.toggle('on',rain); };
-const sl=['sens','decay','floor']; const sync=()=>sl.forEach(k=>$('v'+k[0].toUpperCase()+k.slice(1)).textContent=$(k).value); sl.forEach(k=>$(k).oninput=sync); sync();
-
-let actx,an,mstream,raf,wake,buf,avg=0,env=0,lastBeat=0,strobeOn=false,specHue=0;
-$('bMic').onclick=()=>raf?stopMic():startMic();
-async function startMic(){
-  try{
-    stopScene(); stopAuto();
-    mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    actx=new (window.AudioContext||window.webkitAudioContext)();
-    an=actx.createAnalyser(); an.fftSize=2048; an.smoothingTimeConstant=0;
-    actx.createMediaStreamSource(mstream).connect(an);
-    buf=new Uint8Array(an.frequencyBinCount);
-    await keepAwake();
-    mode='phone'; avg=0; env=0;
-    $('bMic').textContent='⏹ Durdur'; $('bMic').classList.replace('pri','on'); loop();
-  }catch(e){ log('mikrofon: '+e.message); $('status').textContent='Mikrofon izni gerekli'; }
-}
-function stopMic(){
-  if(raf) cancelAnimationFrame(raf); raf=null;
-  mstream?.getTracks().forEach(t=>t.stop()); mstream=null; actx?.close(); actx=null; releaseAwake();
-  $('bMic').textContent='🎤 Başlat'; $('bMic').classList.replace('on','pri');
-}
-function band(lo,hi){ const hz=actx.sampleRate/an.fftSize; const a=Math.max(1,Math.floor(lo/hz)), b=Math.ceil(hi/hz); let s=0; for(let i=a;i<=b;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/(b-a+1))/255; }
-function loop(){
-  raf=requestAnimationFrame(loop);
-  an.getByteFrequencyData(buf);
-  const now=performance.now(), e=band(40,160);
-  const sens=+$('sens').value, decay=+$('decay').value, floor=+$('floor').value;
-  avg = avg===0 ? e : avg*0.985+e*0.015;
-  const thr=Math.max(avg*(1.9-sens/100*0.85),0.08);
-  const beat = e>thr && now-lastBeat>110;
-  let level, h = mHue<0?0:mHue, s = mHue<0?0:100;
-  if(mMode==='beat'){ if(beat){env=1;lastBeat=now;if(rain)mHue=(Math.max(0,mHue)+47)%360;} env*=0.97-decay/100*0.27; level=env; }
-  else if(mMode==='level'){ let f=0; for(let i=2;i<200;i++) f+=buf[i]; f=Math.min(1,f/(198*255)*(1+sens/25)); env=f>env?f:env*(0.96-decay/100*0.2); level=env; }
-  else if(mMode==='strobe'){ if(beat){lastBeat=now;strobeOn=true;if(rain)mHue=(Math.max(0,mHue)+47)%360;} if(now-lastBeat>40+(100-decay)) strobeOn=false; level=strobeOn?1:0; }
-  else { // frekans→renk: bas kırmızı, orta yeşil, tiz mavi tonlarına kayar
-    const lo=band(40,250), mid=band(250,2000), hi=band(2000,8000), sum=lo+mid+hi+1e-6;
-    const target=(lo*0 + mid*120 + hi*230)/sum; specHue+= (target-specHue)*0.15; h=specHue; s=100;
-    const f=Math.min(1,(lo+mid+hi)/1.2*(1+sens/40)); env=f>env?f:env*(0.95-decay/100*0.2); level=env;
-  }
-  const v=Math.round(floor+(bri-floor)*clamp(level,0,1)); const vq=Math.round(v/4)*4;
-  streamSet(P.hsv(h,s,vq),'m'+Math.round(h/4)+':'+vq);
-  $('orb').style.background=`hsl(${h} ${s}% ${v/2}%)`; $('orb').style.boxShadow=`0 0 ${v*0.7}px hsl(${h} 100% 50% / ${v/120}),0 0 0 1px #262632`;
-  $('mLvl').style.width=Math.min(100,e*100)+'%'; $('mThr').style.left=Math.min(100,thr*100)+'%';
-}
-
-/* ================= SAHNELER ================= */
-/* renkler 0..1 RGB */
-const C={R:[1,0,0],B:[0,0.08,1],W:[1,1,1],A:[1,0.42,0],O:[0,0,0],G:[0,1,0.15],P:[0.6,0,1],M:[1,0,0.55],Cy:[0,0.85,1],Or:[1,0.3,0]};
-const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
-const ease=t=>0.5-0.5*Math.cos(Math.PI*clamp(t,0,1));
-function pal(cols,x){ const n=cols.length; x=((x%n)+n)%n; const i=Math.floor(x); return mix(cols[i],cols[(i+1)%n],ease(x-i)); }
-const nz=(()=>{ const r=Array.from({length:256},()=>Math.random()); return x=>{ const i=Math.floor(x), f=x-i, u=f*f*(3-2*f); return r[i&255]*(1-u)+r[(i+1)&255]*u; }; })();
-const scale=(c,k)=>c.map(x=>x*k);
-const hsvC=(h,s=1,v=1)=>hsv2rgb(h,s*100,v*100).map(x=>x/255);
-const beacon=p=>Math.pow(Math.max(0,Math.cos(2*Math.PI*p)),6);
-const rep=(arr,n)=>Array.from({length:n},()=>arr).flat();
-
-/* seq: [renk, ms] adımları · flow: f(t sn, durum) → rgb */
-const SCENES=[
- {cat:'Ambiyans',items:[
-  {n:'Gökkuşağı',d:'Yumuşak tam renk dönüşü',pv:'linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta,red)',f:t=>hsvC(t*36)},
-  {n:'Renk akışı',d:'Sıcak → soğuk geçişler',pv:'linear-gradient(90deg,#f00,#f60,#f0a,#90f,#06f,#0df)',f:t=>pal([C.R,C.Or,C.M,C.P,C.B,C.Cy],t*0.35)},
-  {n:'Nefes',d:'Seçili rengin nefes alıp vermesi',pv:'linear-gradient(90deg,#000,#f22,#000)',f:t=>scale(hsvC(hue,sat/100),0.04+0.96*ease((Math.sin(t*1.2)+1)/2))},
-  {n:'Okyanus',d:'Mavi-turkuaz dalgalar',pv:'linear-gradient(90deg,#013,#06c,#0cc,#03a)',f:t=>scale(pal([[0,0.1,0.6],[0,0.5,0.9],[0,0.85,0.8],[0,0.2,1]],t*0.25),0.55+0.45*nz(t*0.8))},
-  {n:'Aurora',d:'Kuzey ışıkları',pv:'linear-gradient(90deg,#0f6,#0cc,#80f,#0f6)',f:t=>scale(pal([[0,1,0.35],[0,0.8,0.8],[0.5,0,1],[0.1,1,0.5]],t*0.2),0.5+0.5*nz(t*0.6+40))},
-  {n:'Gün batımı',d:'Turuncu, pembe, mor',pv:'linear-gradient(90deg,#f70,#f05,#a0f,#f40)',f:t=>pal([[1,0.45,0],[1,0.05,0.3],[0.6,0,0.9],[1,0.2,0.05]],t*0.15)},
-  {n:'Orman',d:'Yeşil tonları',pv:'linear-gradient(90deg,#060,#6c0,#0a6)',f:t=>scale(pal([[0,0.7,0.05],[0.4,0.9,0],[0,0.7,0.4]],t*0.2),0.6+0.4*nz(t*0.7+9))},
-  {n:'Lav',d:'Yavaş akan kırmızı-turuncu',pv:'linear-gradient(90deg,#600,#f20,#f80,#900)',f:t=>scale(pal([[1,0,0],[1,0.25,0],[0.7,0,0]],t*0.12+nz(t*0.3)),0.45+0.55*nz(t*0.5+3))},
-  {n:'Mum',d:'Gerçekçi titreyen alev',pv:'linear-gradient(90deg,#a40,#f90,#c50)',f:t=>scale([1,0.38+0.08*nz(t*3),0.02],0.42+0.4*nz(t*4)+0.18*nz(t*11+5))},
-  {n:'Şömine',d:'Canlı ateş',pv:'linear-gradient(90deg,#f00,#f50,#fa0,#f20)',f:t=>scale(hsvC(4+22*nz(t*2.5+7)),0.35+0.65*nz(t*6))},
-  {n:'Neon',d:'Pembe ↔ camgöbeği',pv:'linear-gradient(90deg,#f0a,#0ef,#f0a)',f:t=>mix([1,0,0.6],[0,0.9,1],ease((Math.sin(t*0.9)+1)/2))},
-  {n:'Pastel rüya',d:'Açık, yumuşak tonlar',pv:'linear-gradient(90deg,#fbd,#bdf,#dfb,#fdb)',f:t=>hsvC(t*18,0.35)},
-  {n:'Kalp atışı',d:'Seçili renkte lub-dub',pv:'linear-gradient(90deg,#000,#f00,#300,#f00,#000)',f:t=>{ const p=(t*1.15)%1; const k=Math.exp(-p*22)+0.7*Math.exp(-Math.max(0,p-0.22)*22)*(p>0.22); return scale(hsvC(hue,sat/100),0.05+0.95*clamp(k,0,1)); }},
-  {n:'Fırtına',d:'Lacivert gece, rastgele şimşek',pv:'linear-gradient(90deg,#002,#015,#fff,#014)',sharp:true,f:(t,st)=>{
-    if(st.next===undefined) st.next=t+1+Math.random()*3;
-    if(t>st.next){ st.fl=t; st.n=2+Math.floor(Math.random()*3); st.next=t+1.5+Math.random()*5; }
-    const base=scale([0.02,0.06,0.35],0.6+0.4*nz(t*0.4));
-    if(st.fl!==undefined){ const e=t-st.fl, k=Math.floor(e/0.09); if(k<st.n && (e%0.09)<0.05) return C.W; if(e<0.6) return mix(base,[0.6,0.6,1],Math.max(0,0.5-e)); }
-    return base; }},
- ]},
- {cat:'Parti',items:[
-  {n:'Disko',d:'Vuruş gibi keskin renk değişimi',pv:'linear-gradient(90deg,#f00 25%,#0f0 25% 50%,#00f 50% 75%,#f0f 75%)',sharp:true,f:t=>hsvC((Math.floor(t*2)*137)%360)},
-  {n:'Renk flaşı',d:'Rastgele renkli kısa flaşlar',pv:'linear-gradient(90deg,#000,#f0f,#000,#0ff,#000)',seq:()=>{ const s=[]; for(let i=0;i<16;i++){ s.push([hsvC(Math.random()*360),70],[C.O,110]); } return s; }},
-  {n:'Strobe',d:'Beyaz stroboskop',pv:'repeating-linear-gradient(90deg,#fff 0 6px,#000 6px 12px)',seq:()=>[[C.W,40],[C.O,70]]},
-  {n:'Yumuşak parti',d:'Hızlı ama akıcı renkler',pv:'linear-gradient(90deg,#f06,#60f,#0cf,#fc0)',f:t=>pal([[1,0,0.4],[0.4,0,1],[0,0.8,1],[1,0.8,0]],t*1.2)},
- ]},
- {cat:'Çakar / ikaz',items:[
-  {n:'Polis 1 · Üçlü çakar',d:'3 kırmızı, 3 mavi hızlı flaş',pv:'linear-gradient(90deg,#f00 50%,#03f 50%)',seq:()=>[...rep([[C.R,55],[C.O,45]],3),[C.O,110],...rep([[C.B,55],[C.O,45]],3),[C.O,110]]},
-  {n:'Polis 2 · Wig-wag + beyaz',d:'Kırmızı/mavi değişim, araya beyaz patlama',pv:'linear-gradient(90deg,#f00 33%,#03f 33% 66%,#fff 66%)',seq:()=>[...rep([[C.R,170],[C.B,170]],4),...rep([[C.W,45],[C.O,55]],3),[C.O,100]]},
-  {n:'Polis 3 · Döner tepe lambası',d:'Dönen kırmızı ve mavi ışık',pv:'radial-gradient(circle at 30%,#f00,transparent 40%),radial-gradient(circle at 70%,#03f,transparent 40%),#000',sharp:true,f:t=>{ const p=t*1.6; return [beacon(p),0.08*beacon(p+0.5),beacon(p+0.5)]; }},
-  {n:'Ambulans',d:'Kırmızı-beyaz çiftli flaş',pv:'linear-gradient(90deg,#f00 50%,#fff 50%)',seq:()=>[...rep([[C.R,70],[C.O,45]],2),[C.O,60],...rep([[C.W,70],[C.O,45]],2),[C.O,60]]},
-  {n:'İtfaiye',d:'Dönen kırmızı + çift flaş',pv:'linear-gradient(90deg,#300,#f00,#300)',sharp:true,f:t=>{ const p=t*1.4, c=Math.floor(p)%4; if(c===3){ const e=p%1; return (e<0.12||(e>0.22&&e<0.34))?C.R:C.O; } return scale(C.R,beacon(p)); }},
-  {n:'Sarı ikaz',d:'Turuncu çift yanıp sönme',pv:'linear-gradient(90deg,#000,#f70,#000,#f70,#000)',seq:()=>[[C.A,90],[C.O,90],[C.A,90],[C.O,650]]},
-  {n:'SOS',d:'Mors kodu ··· ––– ···',pv:'linear-gradient(90deg,#f00 10%,#000 10% 20%,#f00 20% 50%,#000 50%)',seq:()=>{ const d=170,s=[]; const dot=()=>s.push([C.R,d],[C.O,d]), dash=()=>s.push([C.R,d*3],[C.O,d]);
-    dot();dot();dot(); s.push([C.O,d*2]); dash();dash();dash(); s.push([C.O,d*2]); dot();dot();dot(); s.push([C.O,d*6]); return s; }},
- ]},
-];
-const ALL=SCENES.flatMap(c=>c.items);
-$('scnWrap').innerHTML=SCENES.map((c,ci)=>`<div class="card"><h2>${c.cat}</h2><div class="scn" style="margin-top:10px">${
-  c.items.map(it=>`<button data-k="${ALL.indexOf(it)}"><s style="background:${it.pv}"></s>${it.n}<small>${it.d}</small></button>`).join('')}</div></div>`).join('');
-
-let scRaf=null, sc=null, scT=0, scLast=0, scState={}, out=[0,0,0], seqArr=null, seqI=0, seqEnd=0, seqCnt=0, xfadeUntil=0, rndTimer=null;
-$('scnWrap').onclick=e=>{ const b=e.target.closest('button'); if(b) startScene(ALL[+b.dataset.k]); };
-async function startScene(it){
-  stopMic(); stopAuto(); mode='scene'; sc=it; scT=0; scState={}; scLast=performance.now();
-  seqArr = it.seq ? it.seq() : null; seqI=-1; seqEnd=scLast; seqCnt=0;
-  xfadeUntil = it.seq||it.sharp ? 0 : scLast+700;   // akıcı sahnelere geçişte 0.7 sn yumuşak karışım
-  document.querySelectorAll('#scnWrap button').forEach(b=>b.classList.toggle('sel',ALL[+b.dataset.k]===it));
-  $('scNow').textContent=it.n; await keepAwake();
-  if(!scRaf) scLoop();
-}
-function scLoop(){
-  scRaf=requestAnimationFrame(scLoop);
-  const now=performance.now(), dt=Math.min(100,now-scLast); scLast=now;
-  const spd=+$('ss').value/50; scT+=dt/1000*spd;
-  let target, key;
-  if(seqArr){
-    while(now>=seqEnd){ seqI=(seqI+1)%seqArr.length; if(seqI===0 && sc.seq.length===0) seqArr=sc.seq(); seqEnd+=Math.max(40,seqArr[seqI][1]/spd); seqCnt++; if(now-seqEnd>500) seqEnd=now; }
-    target=seqArr[seqI][0]; out=target; key='q'+seqCnt;
-  } else {
-    target=sc.f(scT,scState);
-    const tau = now<xfadeUntil ? 260 : (sc.sharp ? 0 : +$('sm').value*7);
-    const k = tau ? 1-Math.exp(-dt/tau) : 1;
-    out = mix(out,target,k);
-  }
-  const [h,s,v]=rgb2hsv(out); const V=Math.round(v*bri/100);
-  const kk = key || ('s'+Math.round(h)+':'+Math.round(s)+':'+V);
-  streamSet(P.hsv(h,s,V),kk);
-  const css=`rgb(${out.map(x=>Math.round(clamp(x,0,1)*255)).join(',')})`;
-  $('scOrb').style.background=css; $('scOrb').style.boxShadow=`0 0 22px ${css},0 0 0 1px #262632`;
-}
-function stopScene(){ if(scRaf) cancelAnimationFrame(scRaf); scRaf=null; sc=null; document.querySelectorAll('#scnWrap button').forEach(b=>b.classList.remove('sel')); $('scNow').textContent='Sahne seçilmedi'; if(!raf) releaseAwake(); }
-$('bScStop').onclick=()=>{ stopScene(); stopRnd(); };
-function stopRnd(){ clearInterval(rndTimer); rndTimer=null; $('bScRnd').textContent='🎲 Sahne karıştır: Kapalı'; $('bScRnd').classList.remove('on'); }
-$('bScRnd').onclick=()=>{
-  if(rndTimer){ stopRnd(); return; }
-  const pool=[...SCENES[0].items,...SCENES[1].items.filter(x=>!x.seq)];
-  const pick=()=>{ let it; do{ it=pool[Math.floor(Math.random()*pool.length)]; }while(it===sc && pool.length>1); startScene(it); };
-  pick(); rndTimer=setInterval(pick,30000);
-  $('bScRnd').textContent='🎲 Sahne karıştır: Açık (30 sn)'; $('bScRnd').classList.add('on');
-};
-$('ss').oninput=e=>$('vSs').textContent=e.target.value;
-$('sm').oninput=e=>$('vSm').textContent=e.target.value;
-function rgb2hsv([r,g,b]){ r=clamp(r,0,1);g=clamp(g,0,1);b=clamp(b,0,1); const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn; let h=0;
-  if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; } return [(h+360)%360, mx?d/mx*100:0, mx*100]; }
-
-/* uyku zamanlayıcı */
-let tmr=null, tmrEnd=0, tmrTick=null;
-$('tmr').onclick=e=>{ const m=e.target.dataset.m; if(m===undefined) return;
-  clearTimeout(tmr); clearInterval(tmrTick);
-  if(+m===0){ $('tmrInfo').textContent='İptal edildi.'; return; }
-  tmrEnd=Date.now()+m*60000;
-  tmr=setTimeout(()=>{ stopAll(); send(P.power(false)); $('tmrInfo').textContent='Kapatıldı.'; clearInterval(tmrTick); }, m*60000);
-  tmrTick=setInterval(()=>{ const r=Math.max(0,tmrEnd-Date.now()); $('tmrInfo').textContent=`Kapanmaya ${Math.floor(r/60000)} dk ${Math.floor(r/1000)%60} sn`; },1000);
-  keepAwake();
-};
-
-/* ================= YARDIMCILAR ================= */
-async function keepAwake(){ try{ if(!wake) wake=await navigator.wakeLock?.request('screen'); }catch(_){} }
-function releaseAwake(){ if(raf||scRaf||tmr) return; try{wake?.release?.()}catch(_){} wake=null; }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && (raf||scRaf)) { wake=null; keepAwake(); } });
-function hsv2rgb(h,s,v){ s/=100;v/=100; const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))}; return [f(5),f(3),f(1)].map(x=>Math.round(x*255)); }
-function hex2rgb(h){ return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); }
-function hex2hsv(hex){ const [r,g,b]=hex2rgb(hex).map(x=>x/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0;
-  if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; } return [(h+360)%360, mx?d/mx*100:0, mx*100]; }
-}
-</script>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
 </body>
 </html>
